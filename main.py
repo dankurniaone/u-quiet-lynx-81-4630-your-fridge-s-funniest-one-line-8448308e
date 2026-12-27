@@ -1,33 +1,33 @@
-"""Write the fridge's one-line complaint to the entry file."""
+"""Writes the fridge's one-line complaint about its owner.
+
+Tom eats cheese in the fridge light at 2am, cheese he told his
+wife he threw away. Somehow the fridge is the one being replaced.
+"""
 
 import os
 
-COMPLAINT = (
-    "Every Sunday you promise Maya you'll cook the spinach, so I keep "
-    "it fresh till Thursday, when you sniff it and blame me for the smell."
+LINE = (
+    "You stand in my light at 2am eating cheese you told your wife "
+    "you threw away, Tom, and somehow I am the one who needs replacing."
 )
 
 
-def destinations():
-    places = []
-    configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if configured:
-        places.append(os.path.join(configured, "entry.txt"))
-    places.append("/output/entry.txt")
-    places.append(os.path.join("output", "entry.txt"))
-    return places
-
-
 def main():
-    for place in destinations():
-        parent = os.path.dirname(place)
+    assert 1 <= len(LINE) <= 280
+    targets = []
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if out_dir:
+        targets.append(os.path.join(out_dir, "entry.txt"))
+    targets.append("/output/entry.txt")
+    targets.append(os.path.join("output", "entry.txt"))
+    for path in targets:
         try:
-            if parent:
-                os.makedirs(parent, exist_ok=True)
-            with open(place, "w", encoding="utf-8") as stream:
-                stream.write(COMPLAINT + "\n")
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(LINE + "\n")
         except OSError:
             pass
+    print(LINE)
 
 
 if __name__ == "__main__":
