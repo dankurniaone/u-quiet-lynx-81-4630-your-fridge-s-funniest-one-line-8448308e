@@ -1,33 +1,35 @@
-"""Writes the fridge's one-line complaint about its owner.
-
-Tom eats cheese in the fridge light at 2am, cheese he told his
-wife he threw away. Somehow the fridge is the one being replaced.
-"""
-
 import os
 
 LINE = (
-    "You stand in my light at 2am eating cheese you told your wife "
-    "you threw away, Tom, and somehow I am the one who needs replacing."
+    "Tom, you told your wife you threw that cheese away. "
+    "You eat it in my light at 2 a.m., and now she wants me "
+    "replaced for smelling of it."
 )
 
 
+def write_to(directory):
+    os.makedirs(directory, exist_ok=True)
+    path = os.path.join(directory, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(LINE)
+    return path
+
+
 def main():
-    assert 1 <= len(LINE) <= 280
-    targets = []
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if out_dir:
-        targets.append(os.path.join(out_dir, "entry.txt"))
-    targets.append("/output/entry.txt")
-    targets.append(os.path.join("output", "entry.txt"))
-    for path in targets:
+    candidates = []
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        candidates.append(env_dir)
+    candidates.extend(["/output", "output"])
+    written = False
+    for directory in candidates:
         try:
-            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(LINE + "\n")
+            write_to(directory)
+            written = True
         except OSError:
-            pass
-    print(LINE)
+            continue
+    if not written:
+        raise SystemExit("could not write entry.txt anywhere")
 
 
 if __name__ == "__main__":
